@@ -1,0 +1,22 @@
+{% extends "jobs/base.html" %}
+{% block content %}
+<h1>Applications</h1>
+<p><a href="{% url 'app_create' %}">+ New Application</a></p>
+<table border="1" cellpadding="4">
+  <tr><th>Applicant</th><th>Job</th><th>Company</th><th>Status</th><th>Actions</th></tr>
+  {% for a in apps %}
+    <tr>
+      <td>{{ a.applicant.name }}</td>
+      <td>{{ a.job.title }}</td>
+      <td>{{ a.job.company.name }}</td>
+      <td>{{ a.get_status_display }}</td>
+      <td>
+        <a href="{% url 'app_edit' a.pk %}">Edit</a> |
+        <a href="{% url 'app_delete' a.pk %}">Delete</a>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5">No applications yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "jobs/base.html" %}
+{% block content %}
+<h1>Delete Application</h1>
+<p>Delete application for <b>{{ app.applicant.name }}</b> → <b>{{ app.job.title }}</b> at <b>{{ app.job.company.name }}</b>?</p>
+<form method="post">{% csrf_token %}
+  <button type="submit">Yes, delete</button>
+  <a href="{% url 'app_list' %}">Cancel</a>
+</form>
+{% endblock %}

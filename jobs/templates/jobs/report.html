@@ -1,0 +1,137 @@
+
+
+ {% extends "jobs/base.html" %}
+
+{% block content %}
+
+<h1>Applications Report</h1>
+
+<div class="report-filters">
+  <form method="get">
+    <p>
+      GPA:
+      <input
+        type="number"
+        step="0.01"
+        name="gpa_min"
+        value="{{ request.GET.gpa_min }}"
+        placeholder="min"
+      >
+      –
+      <input
+        type="number"
+        step="0.01"
+        name="gpa_max"
+        value="{{ request.GET.gpa_max }}"
+        placeholder="max"
+      >
+    </p>
+
+    <p>
+      Grad year:
+      <input
+        type="number"
+        name="year_min"
+        value="{{ request.GET.year_min }}"
+        placeholder="min"
+      >
+      –
+      <input
+        type="number"
+        name="year_max"
+        value="{{ request.GET.year_max }}"
+        placeholder="max"
+      >
+    </p>
+
+    <p>
+      Company:
+      <select name="company">
+        <option value="">(any)</option>
+        {% for c in companies %}
+          <option value="{{ c.id }}" {% if request.GET.company == c.id|stringformat:'s' %}selected{% endif %}>
+            {{ c.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </p>
+
+    <p>
+      Job:
+      <select name="job">
+        <option value="">(any)</option>
+        {% for j in jobs %}
+          <option value="{{ j.id }}" {% if request.GET.job == j.id|stringformat:'s' %}selected{% endif %}>
+            {{ j.title }} @ {{ j.company.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </p>
+
+    <p>
+      Status:
+      <select name="status">
+        <option value="">(any)</option>
+        {% for code,label in statuses %}
+          <option value="{{ code }}" {% if request.GET.status == code %}selected{% endif %}>
+            {{ label }}
+          </option>
+        {% endfor %}
+      </select>
+    </p>
+
+    <p>
+      <button type="submit">Run report</button>
+    </p>
+  </form>
+</div>
+
+{% if company_app_count_sql is not None %}
+  <p><em>Raw-SQL (safe) company application count: {{ company_app_count_sql }}</em></p>
+{% endif %}
+
+<h2>Results ({{ stats.count }})</h2>
+
+<p>
+  Average GPA:
+  {{ stats.avg_gpa|default:"—" }}
+</p>
+
+<ul>
+  {% for row in stats.by_status %}
+    <li>{{ row.status }}: {{ row.n }}</li>
+  {% empty %}
+    <li>No breakdown yet.</li>
+  {% endfor %}
+</ul>
+
+<table border="1" cellpadding="4">
+  <thead>
+    <tr>
+      <th>Applicant</th>
+      <th>GPA</th>
+      <th>Grad Year</th>
+      <th>Company</th>
+      <th>Job</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in apps %}
+      <tr>
+        <td>{{ a.applicant.name }}</td>
+        <td>{{ a.applicant.gpa }}</td>
+        <td>{{ a.applicant.grad_year }}</td>
+        <td>{{ a.job.company.name }}</td>
+        <td>{{ a.job.title }}</td>
+        <td>{{ a.get_status_display }}</td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="6">No matches.</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

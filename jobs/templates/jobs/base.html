@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <body>
+    <nav>
+      <a href="{% url 'app_list' %}">Applications</a> |
+      <a href="{% url 'report' %}">Report</a> |
+      <a href="/admin/">Admin</a>
+    </nav>
+    <hr>
+    {% block content %}{% endblock %}
+  </body>
+</html>
